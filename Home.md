@@ -1,6 +1,34 @@
 Welcome to the IDL wiki!
 
+API:
 ```D
+/// Suspend a list of threads to safely read/write the process memory without causing data races. 
+/// First parameter is a raw pointer to list of thread IDs, second is the length of it, and third is 
+/// a BOOL (alias of int) value to indicate whether threads will be suspended (1) or resumed (0). 
+/// Returns TRUE (1) on success, FALSE (0) otherwise. Note: This function modifies elements of threadIds 
+/// param according to whether it was succesfully suspended/resumed. Calling it twice with the same array 
+/// will result in a miserable failure. So, thread id array should be cloned before it's passed to this.
+export extern(C) int SuspendThreadList(int* threadIds, int length, BOOL bSuspend) nothrow @nogc @system;
+
+/// Reads data.txt content and sets the result to it's parameters. 
+/// First parameter is the data.txt content (NOT the path!), 
+/// second is the length of it, and so on. 
+/// hMainWindow param is passed to MessageBox WinApi function.
+export extern(C) int ReadDataTxt(
+	wchar* dataTxtFile, int length, 
+	ref ObjectData* objects, ref int objCount, 
+	ref BackgroundData* backgrounds, ref int bgCount, 
+	HWND hMainWindow) nothrow;
+
+enum MsgType : ubyte
+{
+	Message,
+	Error,
+	Warning
+}
+
+alias Logger = extern(Windows) void function (const(char)*, const(char)*, MsgType);
+
 /// Loads decrypted data to LF2's memory using Read/WriteProcessMemory WINAPI functions. Care should be taken to 
 /// first call SuspendThreadList on the target process to avoid data races and possible crashes.
 /// It's not possible to load images and sounds for objects. layer bitmaps are supported and bgm works in stages.
@@ -12,8 +40,10 @@ export extern(C) int InstantLoad(
 	int datIndex, 
 	ObjectType objType, 
 	HWND hMainWindow,
-	Logger logFunc) nothrow @system
+	Logger logFunc) nothrow @system;
 ```
+
+Pinvoke signatures for C#:
 
 ```C#
 using System;
